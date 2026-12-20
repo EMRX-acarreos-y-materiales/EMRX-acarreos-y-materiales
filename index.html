@@ -436,39 +436,60 @@ document.querySelectorAll('[data-faq-question]').forEach(function(link) {
   });
 });
 const firstMaterialOption = document.querySelector('input[name="material"]');
+const quoteForm = document.getElementById('quoteForm');
+const questionForm = document.getElementById('questionForm');
 document.querySelectorAll('input[name="material"]').forEach(function(option) {
   option.addEventListener('change', function() {
     firstMaterialOption.setCustomValidity('');
   });
 });
-document.getElementById('quoteForm').addEventListener('submit', function(event) {
-  event.preventDefault();
-  const data = new FormData(this);
-  const materials = data.getAll('material');
-  if (!materials.length) {
-    firstMaterialOption.setCustomValidity('Selecciona al menos un material o servicio.');
-    firstMaterialOption.reportValidity();
-    return;
+function hasFormValues(form) {
+  return Array.from(form.querySelectorAll('input:not([type="checkbox"]), textarea, select'))
+    .some(function(field) { return field.value.trim() !== ''; }) ||
+    Array.from(form.querySelectorAll('input[type="checkbox"]'))
+      .some(function(field) { return field.checked; });
+}
+function validateQuote() {
+  const hasMaterials = quoteForm.querySelector('input[name="material"]:checked');
+  firstMaterialOption.setCustomValidity(hasMaterials ? '' : 'Selecciona al menos un material o servicio.');
+  return quoteForm.reportValidity();
+}
+function buildWhatsAppMessage(includeQuote, includeQuestion) {
+  const sections = ['Hola, quiero contactar a EMRX.'];
+  if (includeQuote) {
+    const data = new FormData(quoteForm);
+    sections.push(
+      'SOLICITUD DE COTIZACIÓN\n' +
+      'Nombre: ' + data.get('nombre') + '\n' +
+      'Materiales o servicios: ' + data.getAll('material').join(', ') + '\n' +
+      'Número de viajes: ' + data.get('viajes') + ' viajes\n' +
+      'Ubicación de entrega: ' + data.get('ubicacion') + '\n' +
+      'Detalles: ' + (data.get('detalles') || 'Ninguno')
+    );
   }
-  const message = encodeURIComponent(
-    'Hola, quiero solicitar una cotización para EMRX.\n\n' +
-    'Nombre: ' + data.get('nombre') + '\n' +
-    'Materiales o servicios: ' + materials.join(', ') + '\n' +
-    'Número de viajes: ' + data.get('viajes') + ' viajes\n' +
-    'Ubicación de entrega: ' + data.get('ubicacion') + '\n' +
-    'Detalles: ' + (data.get('detalles') || 'Ninguno')
-  );
-  window.open('https://wa.me/526624115606?text=' + message, '_blank', 'noopener');
-});
-document.getElementById('questionForm').addEventListener('submit', function(event) {
+  if (includeQuestion) {
+    const data = new FormData(questionForm);
+    sections.push(
+      'PREGUNTA\n' +
+      'Consulta: ' + data.get('pregunta') + '\n' +
+      'Nombre: ' + data.get('nombre') + '\n' +
+      'Número de teléfono: ' + data.get('telefono')
+    );
+  }
+  window.open('https://wa.me/526624115606?text=' + encodeURIComponent(sections.join('\n\n')), '_blank', 'noopener');
+}
+quoteForm.addEventListener('submit', function(event) {
   event.preventDefault();
-  const data = new FormData(this);
-  const message = encodeURIComponent(
-    'Hola, buenas tardes. Quisiera preguntar sobre: ' + data.get('pregunta') + '\n\n' +
-    'Nombre: ' + data.get('nombre') + '\n' +
-    'Número de teléfono: ' + data.get('telefono')
-  );
-  window.open('https://wa.me/526624115606?text=' + message, '_blank', 'noopener');
+  if (!validateQuote()) return;
+  const includeQuestion = hasFormValues(questionForm);
+  if (includeQuestion && !questionForm.reportValidity()) return;
+  buildWhatsAppMessage(true, includeQuestion);
+});
+questionForm.addEventListener('submit', function(event) {
+  event.preventDefault();
+  const includeQuote = hasFormValues(quoteForm);
+  if (includeQuote && !validateQuote()) return;
+  buildWhatsAppMessage(includeQuote, true);
 });
 </script>
 </body>
