@@ -61,6 +61,10 @@ nav {height:100%;display:flex;align-items:center;justify-content:space-between;g
 input,select,textarea {font:inherit;width:100%;padding:10px 15px;border:1px solid #b9bdb5;border-radius:9px;background:#fff;color:#26352e;min-height:40px}
 input:focus,select:focus,textarea:focus {outline:2px solid #d7a832;border-color:transparent}
 textarea {min-height:70px;grid-column:1/-1;resize:vertical}
+.field-label {display:grid;gap:4px;font-size:.88rem;font-weight:700;color:#35443c}
+.field-label span {font-size:.78rem;font-weight:500;color:var(--muted)}
+.field-label input,.field-label textarea {font-size:1rem;font-weight:400}
+.field-label-wide {grid-column:1/-1}
 .material-picker {grid-column:1/-1;border:1px solid #b9bdb5;border-radius:9px;padding:10px 12px 12px;margin:0;min-width:0}
 .material-picker legend {font-weight:800;padding:0 5px}
 .picker-hint {margin:0 0 8px;font-size:.88rem;color:var(--muted)}
@@ -286,10 +290,9 @@ footer {background:#062f25;color:#fff;padding:18px 0}
       <h2>Solicita tu cotización</h2>
       <p class="quote-intro">Completa el formulario y te contactaremos a la brevedad.</p>
       <form id="quoteForm" class="form-grid">
-        <input name="nombre" placeholder="Nombre completo" aria-label="Nombre completo" required>
         <fieldset class="material-picker">
-          <legend>Materiales o servicios (puedes elegir varios)</legend>
-          <p class="picker-hint">Marca todo lo que quieras cotizar.</p>
+          <legend>Materiales o servicios (puedes elegir varios) — obligatorio</legend>
+          <p class="picker-hint">Selecciona al menos uno. Puedes marcar todos los que quieras cotizar.</p>
           <div class="quote-material-groups">
             <fieldset class="quote-category">
               <legend>Piedras y canteras</legend>
@@ -337,9 +340,18 @@ footer {background:#062f25;color:#fff;padding:18px 0}
             </fieldset>
           </div>
         </fieldset>
-        <input type="number" min="1" step="1" name="viajes" placeholder="Número de viajes (p. ej., 2)" aria-label="Número de viajes" required>
-        <input name="ubicacion" placeholder="Ubicación de entrega" aria-label="Ubicación de entrega" required>
-        <textarea name="detalles" placeholder="Detalles adicionales (opcional)" aria-label="Detalles adicionales"></textarea>
+        <label class="field-label">Nombre completo <span>Obligatorio</span>
+          <input name="nombre" placeholder="Nombre completo" aria-label="Nombre completo" required>
+        </label>
+        <label class="field-label">Número de viajes <span>Obligatorio</span>
+          <input type="number" min="1" step="1" name="viajes" placeholder="Ejemplo: 2 viajes" aria-label="Número de viajes" required>
+        </label>
+        <label class="field-label">Ubicación de entrega <span>Obligatorio</span>
+          <input name="ubicacion" placeholder="Ubicación de entrega" aria-label="Ubicación de entrega" required>
+        </label>
+        <label class="field-label field-label-wide">Detalles adicionales <span>Opcional</span>
+          <textarea name="detalles" placeholder="Detalles adicionales (opcional)" aria-label="Detalles adicionales"></textarea>
+        </label>
         <button class="submit" type="submit">◉ &nbsp; Enviar por WhatsApp</button>
       </form>
     </div>
@@ -370,9 +382,15 @@ footer {background:#062f25;color:#fff;padding:18px 0}
     <h2>¿Buscas otro material o tienes alguna pregunta?</h2>
     <p>Pregúntanos si buscas un material que no aparece en el catálogo o tienes dudas sobre horarios, entregas u otro tema.</p>
     <form id="questionForm" class="question-form">
-      <input name="nombre" placeholder="Tu nombre" aria-label="Tu nombre" required>
-      <input type="tel" name="telefono" placeholder="Tu número de teléfono" aria-label="Tu número de teléfono" required>
-      <textarea name="pregunta" placeholder="¿Qué te gustaría preguntarnos?" aria-label="Tu pregunta" required></textarea>
+      <label class="field-label">Tu nombre <span>Obligatorio</span>
+        <input name="nombre" placeholder="Tu nombre" aria-label="Tu nombre" required>
+      </label>
+      <label class="field-label">Tu número de teléfono <span>Obligatorio</span>
+        <input type="tel" name="telefono" placeholder="Tu número de teléfono" aria-label="Tu número de teléfono" required>
+      </label>
+      <label class="field-label field-label-wide">Tu pregunta <span>Obligatorio</span>
+        <textarea name="pregunta" placeholder="¿Qué te gustaría preguntarnos?" aria-label="Tu pregunta" required></textarea>
+      </label>
       <button class="submit" type="submit">◉ &nbsp; Enviar pregunta por WhatsApp</button>
     </form>
   </div>
@@ -436,7 +454,7 @@ document.getElementById('quoteForm').addEventListener('submit', function(event) 
     'Hola, quiero solicitar una cotización para EMRX.\n\n' +
     'Nombre: ' + data.get('nombre') + '\n' +
     'Materiales o servicios: ' + materials.join(', ') + '\n' +
-    'Número de viajes: ' + data.get('viajes') + '\n' +
+    'Número de viajes: ' + data.get('viajes') + ' viajes\n' +
     'Ubicación de entrega: ' + data.get('ubicacion') + '\n' +
     'Detalles: ' + (data.get('detalles') || 'Ninguno')
   );
